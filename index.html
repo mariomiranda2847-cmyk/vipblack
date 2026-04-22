@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Black Rabbit - Elite VIP v18</title>
+    <style>
+        :root { --oro: #e2b04a; --fondo: #0a0a0a; --rojo: #ff4444; --card: #151515; --blanco: #ffffff; }
+        body { background-color: var(--fondo); color: white; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; padding: 15px; margin: 0; overflow-x: hidden; }
+        
+        .header-title { letter-spacing: 6px; margin: 15px 0; font-weight: 300; font-size: 1.5rem; text-align: center; width: 100%; }
+        
+        .card-saldo { width: 90%; max-width: 350px; background: linear-gradient(145deg, #1a1a1a, #000); border: 2px solid var(--oro); border-radius: 20px; padding: 20px; text-align: center; margin-bottom: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .saldo-num { font-size: 3rem; font-weight: bold; margin: 5px 0; color: var(--blanco); transition: 0.3s; }
+        .saldo-bajo { color: var(--rojo) !important; text-shadow: 0 0 15px rgba(255, 68, 68, 0.6); }
+        
+        .grid-servicios { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 95%; max-width: 350px; }
+        .btn-serv { background: #111; border: 1px solid #333; color: white; padding: 12px; border-radius: 12px; cursor: pointer; text-align: center; font-size: 0.9rem; border: 1px solid #222; }
+        .btn-serv b { display: block; color: var(--oro); font-size: 1rem; margin-top: 4px; }
+
+        .input-carga { width: 95%; max-width: 350px; padding: 16px; background: #000; border: 1px solid var(--oro); color: var(--oro); text-align: center; font-size: 1.6rem; border-radius: 12px; margin: 15px 0; box-sizing: border-box; font-weight: bold; }
+        
+        .btn-accion { width: 95%; max-width: 350px; padding: 16px; background: var(--oro); color: black; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 10px; }
+        
+        /* BOTÓN RESERVAS CON TU LINK */
+        .btn-reserva { width: 95%; max-width: 350px; padding: 15px; background: var(--blanco); color: black; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; font-size: 0.9rem; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; text-decoration: none; box-sizing: border-box; }
+
+        #btn-ruleta { width: 95%; max-width: 350px; padding: 15px; background: linear-gradient(45deg, #fff, var(--oro)); color: black; font-weight: bold; border: none; border-radius: 12px; margin: 10px 0; animation: glow 1.5s infinite; cursor: pointer; display: none; }
+        @keyframes glow { 0% {box-shadow: 0 0 5px #fff;} 50% {box-shadow: 0 0 20px var(--oro);} 100% {box-shadow: 0 0 5px #fff;} }
+
+        .puntos-box { width: 95%; max-width: 350px; background: var(--card); border-radius: 20px; padding: 15px; text-align: center; margin: 20px 0; border: 1px solid #222; }
+        .puntos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0; }
+        .circulo { width: 60px; height: 60px; border: 2px dashed #444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #444; margin: auto; transition: 0.4s; }
+        .activo { border-color: var(--oro); color: var(--oro); background: rgba(226, 176, 74, 0.1); border-style: solid; transform: scale(1.05); }
+        .regalo-visita { border-color: #00ff00; color: #00ff00; border-style: solid; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .modal-cont { background: #151515; border: 2px solid var(--oro); padding: 25px; border-radius: 25px; text-align: center; width: 100%; max-width: 320px; }
+        
+        .historial { width: 95%; max-width: 350px; background: #111; border-radius: 15px; padding: 15px; font-size: 0.8rem; border: 1px solid #222; max-height: 180px; overflow-y: auto; margin-bottom: 30px; }
+        .log-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; }
+
+        .spinner-box { width: 60px; height: 60px; border: 5px solid #333; border-top-color: var(--oro); border-radius: 50%; animation: spin 0.6s linear infinite; margin: 20px auto; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="header-title">BLACK RABBIT</div>
+
+    <div class="card-saldo">
+        <div style="color:var(--oro); font-weight:bold; font-size:0.7rem; letter-spacing: 1.5px;">CLIENTE BLACK VIP</div>
+        <div id="display-saldo" class="saldo-num">$0</div>
+    </div>
+
+    <div class="grid-servicios">
+        <button class="btn-serv" onclick="preparar('cobro', 18000, 'Corte')">Corte<b>$18.000</b></button>
+        <button class="btn-serv" onclick="preparar('cobro', 20000, 'Corte Premium')">C. Premium<b>$20.000</b></button>
+        <button class="btn-serv" onclick="preparar('cobro', 25000, 'Corte + Barba')">Corte + Barba<b>$25.000</b></button>
+        <button class="btn-serv" onclick="preparar('cobro', 35000, 'Corte Black')">Corte Black<b>$35.000</b></button>
+    </div>
+
+    <input type="text" id="monto-in" class="input-carga" inputmode="numeric" placeholder="Monto a cargar">
+    <button class="btn-accion" onclick="preparar('carga')">Confirmar Carga VIP</button>
+
+    <a href="https://turnosconqr.com/barberiablackrabbits" class="btn-reserva">
+        📅 RESERVAR TURNO ONLINE
+    </a>
+
+    <button id="btn-ruleta" onclick="abrirRuleta()"></button>
+
+    <div class="puntos-box">
+        <div style="color:var(--oro); font-weight:bold; font-size:0.8rem; letter-spacing: 1px;">PROGRAMA DE PUNTOS</div>
+        <div class="puntos-grid" id="puntos-grid"></div>
+        <button class="btn-accion" style="background:transparent; color:var(--oro); border:1px solid var(--oro);" onclick="preparar('punto')">Sumar Visita</button>
+    </div>
+
+    <div class="historial">
+        <div style="color:var(--oro); font-weight:bold; margin-bottom:10px; font-size:0.75rem;">HISTORIAL DE ACTIVIDAD</div>
+        <div id="lista-logs"></div>
+    </div>
+
+    <div id="modalPin" class="modal"><div class="modal-cont">
+        <div style="color:var(--oro); font-weight:bold;">AUTORIZACIÓN</div>
+        <input type="password" id="pinInput" class="input-carga" inputmode="numeric" placeholder="••••" style="margin: 20px 0;">
+        <button class="btn-accion" onclick="validarPin()">ACEPTAR</button>
+        <button style="background:none; border:none; color:#666; margin-top:15px;" onclick="cerrarModales()">CANCELAR</button>
+    </div></div>
+
+    <div id="modalPremio" class="modal"><div class="modal-cont">
+        <div id="icono-premio" style="font-size: 4rem;">🎁</div>
+        <div id="titulo-premio" style="color:var(--oro); font-weight:bold; margin-top:10px;">¡BLACK RABBIT!</div>
+        <p id="txt-premio" style="font-weight:bold; color:white; margin: 20px 0; line-height:1.5;"></p>
+        <button class="btn-accion" onclick="cerrarModales()">CONTINUAR</button>
+    </div></div>
+
+    <div id="modalSuspenso" class="modal"><div class="modal-cont">
+        <div style="color:var(--oro); font-weight:bold; letter-spacing: 2px;">RULETA ELITE</div>
+        <div class="spinner-box"></div>
+        <div id="status-ruleta" style="color:#666; font-size:0.9rem; margin-top:10px;">MEZCLANDO...</div>
+    </div></div>
+
+    <script>
+        const PIN_AUTORIZADO = "280147";
+        let saldo = parseFloat(localStorage.getItem('br_v18_saldo')) || 0;
+        let visitas = parseInt(localStorage.getItem('br_v18_visitas')) || 0;
+        let giros = parseInt(localStorage.getItem('br_v18_giros')) || 0;
+        let acumuladoParaGiro = parseFloat(localStorage.getItem('br_v18_acumulado')) || 0;
+        let logs = JSON.parse(localStorage.getItem('br_v18_logs')) || [];
+        let operacionActual = null;
+
+        function actualizarInterfaz() {
+            const sTxt = document.getElementById('display-saldo');
+            sTxt.innerText = "$" + saldo.toLocaleString('es-AR');
+            saldo < 15000 ? sTxt.classList.add('saldo-bajo') : sTxt.classList.remove('saldo-bajo');
+            
+            const pg = document.getElementById('puntos-grid');
+            pg.innerHTML = "";
+            for(let i=1; i<=6; i++){
+                let c = i <= visitas ? 'activo' : '';
+                if(i===6) {
+                    c += ' regalo-visita';
+                    pg.innerHTML += `<div class="circulo ${c}">🎁</div>`;
+                } else {
+                    pg.innerHTML += `<div class="circulo ${c}">${i <= visitas ? '✔' : i}</div>`;
+                }
+            }
+
+            const br = document.getElementById('btn-ruleta');
+            if(giros > 0){ br.style.display="block"; br.innerText=`🎰 GIROS GRATIS: ${giros}`; }
+            else if(saldo >= 5000){ br.style.display="block"; br.innerText=`🎰 GIRAR RULETA ($5.000)`; }
+            else { br.style.display="none"; }
+
+            localStorage.setItem('br_v18_saldo', saldo);
+            localStorage.setItem('br_v18_visitas', visitas);
+            localStorage.setItem('br_v18_giros', giros);
+            localStorage.setItem('br_v18_acumulado', acumuladoParaGiro);
+            localStorage.setItem('br_v18_logs', JSON.stringify(logs));
+            renderLog();
+        }
+
+        function preparar(tipo, monto, nombre) {
+            operacionActual = { tipo, monto, nombre };
+            document.getElementById('modalPin').style.display = "flex";
+            setTimeout(() => document.getElementById('pinInput').focus(), 100);
+        }
+
+        function cerrarModales() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = "none");
+            document.getElementById('pinInput').value = "";
+        }
+
+        function validarPin() {
+            if(document.getElementById('pinInput').value === PIN_AUTORIZADO) {
+                procesar();
+                cerrarModales();
+            } else { alert("PIN INCORRECTO"); }
+        }
+
+        function procesar() {
+            let f = new Date();
+            let h = `${f.getDate()}/${f.getMonth()+1} ${f.getHours()}:${(f.getMinutes()<10?'0':'')+f.getMinutes()}`;
+            
+            if(operacionActual.tipo === 'carga') {
+                // BLINDAJE CONTRA PUNTOS Y COMAS
+                let rawValue = document.getElementById('monto-in').value.replace(/\D/g, '');
+                let v = parseFloat(rawValue);
+                if(!isNaN(v) && v > 0) {
+                    saldo += v;
+                    acumuladoParaGiro += v;
+                    while(acumuladoParaGiro >= 30000){ giros++; acumuladoParaGiro -= 30000; }
+                    logs.unshift({t:"CARGA VIP", m:v, f:h});
+                    document.getElementById('monto-in').value = "";
+                }
+            } else if(operacionActual.tipo === 'cobro') {
+                if(saldo >= operacionActual.monto) {
+                    saldo -= operacionActual.monto;
+                    logs.unshift({t:operacionActual.nombre, m:-operacionActual.monto, f:h});
+                } else { alert("Saldo insuficiente"); }
+            } else if(operacionActual.tipo === 'punto') {
+                if(visitas < 5) {
+                    visitas++;
+                    logs.unshift({t:"VISITA REGISTRADA", m:0, f:h});
+                    if(visitas === 5) {
+                        visitas = 6;
+                        setTimeout(() => {
+                            document.getElementById('icono-premio').innerText = "✂️";
+                            document.getElementById('titulo-premio').innerText = "¡FELICITACIONES!";
+                            document.getElementById('txt-premio').innerText = "Gracias por tu fidelidad y confianza, por eso te queremos recompensar con un CORTE GRATIS.";
+                            document.getElementById('modalPremio').style.display = "flex";
+                            visitas = 0; // REINICIO AUTOMÁTICO
+                        }, 300);
+                    }
+                } else { visitas = 0; }
+            }
+            actualizarInterfaz();
+        }
+
+        function abrirRuleta() {
+            document.getElementById('modalSuspenso').style.display = "flex";
+            const status = document.getElementById('status-ruleta');
+            setTimeout(() => status.innerText = "BUSCANDO PREMIOS...", 800);
+            setTimeout(() => status.innerText = "CASI LISTO...", 1800);
+            setTimeout(() => ejecutarGiro(), 2800);
+        }
+
+        function ejecutarGiro() {
+            let f = new Date();
+            let h = `${f.getDate()}/${f.getMonth()+1} ${f.getHours()}:${(f.getMinutes()<10?'0':'')+f.getMinutes()}`;
+            if(giros > 0) giros--;
+            else if(saldo >= 5000) { saldo -= 5000; logs.unshift({t:"RU: JUEGO", m:-5000, f:h}); }
+            else return;
+
+            const opciones = ["GANASTE $5.000", "DESCUENTO 10%", "MASCARILLA NEGRA", "PERFILADO CEJAS", "LAVADO GRATIS", "SEGUÍ PARTICIPANDO"];
+            const r = opciones[Math.floor(Math.random() * opciones.length)];
+            
+            document.getElementById('modalSuspenso').style.display = "none";
+            document.getElementById('icono-premio').innerText = r.includes("PARTICIPANDO") ? "❌" : "🎁";
+            document.getElementById('titulo-premio').innerText = r.includes("PARTICIPANDO") ? "¡UY!" : "¡GANASTE!";
+            document.getElementById('txt-premio').innerText = r;
+            document.getElementById('modalPremio').style.display = "flex";
+            if(!r.includes("PARTICIPANDO")) logs.unshift({t:"RU: "+r, m:0, f:h});
+            actualizarInterfaz();
+        }
+
+        function renderLog() {
+            const l = document.getElementById('lista-logs');
+            l.innerHTML = "";
+            logs.forEach(i => {
+                let color = i.m > 0 ? "#28a745" : (i.m < 0 ? "#ff4444" : "var(--oro)");
+                l.innerHTML += `<div class="log-item"><span>${i.t}<br><small style="opacity:0.4">${i.f}</small></span><span style="color:${color}; font-weight:bold">${i.m !== 0 ? '$'+i.m.toLocaleString('es-AR') : ''}</span></div>`;
+            });
+        }
+        actualizarInterfaz();
+    </script>
+</body>
+</html>
